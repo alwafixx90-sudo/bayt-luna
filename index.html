@@ -23,24 +23,17 @@ button.btn:disabled{opacity:.6;cursor:wait}
 <p class="note" id="status">حجم الملف نحو 147 MB، وقد يستغرق الدمج بعض الوقت.</p>
 </main>
 <script>
-const parts=['aa','ab','ac','ad','ae','af','ag','ah'];
+const total=30;
 const btn=document.getElementById('download-apk');
 const status=document.getElementById('status');
 btn.addEventListener('click',async()=>{
 btn.disabled=true;
 try{
-status.textContent='جارٍ جلب بيانات أحدث إصدار…';
-const relRes=await fetch('https://api.github.com/repos/alwafixx90-sudo/bayt-luna/releases/latest');
-if(!relRes.ok)throw new Error('HTTP '+relRes.status);
-const rel=await relRes.json();
-const assets={};
-for(const asset of rel.assets)assets[asset.name]=asset.url;
 const blobs=[];
-for(let i=0;i<parts.length;i++){
-const name='luna.apk.part_'+parts[i];
-if(!assets[name])throw new Error('الجزء مفقود: '+name);
-status.textContent='جارٍ تنزيل الجزء '+(i+1)+' من '+parts.length+'…';
-const res=await fetch(assets[name],{headers:{Accept:'application/octet-stream'}});
+for(let i=0;i<total;i++){
+const name='luna.apk.part_'+String(i).padStart(2,'0');
+status.textContent='جارٍ تنزيل الجزء '+(i+1)+' من '+total+'…';
+const res=await fetch(name);
 if(!res.ok)throw new Error('HTTP '+res.status);
 blobs.push(await res.blob());
 }
@@ -50,7 +43,7 @@ const url=URL.createObjectURL(apk);
 const a=document.createElement('a');
 a.href=url;a.download='luna.apk';document.body.appendChild(a);a.click();a.remove();
 setTimeout(()=>URL.revokeObjectURL(url),60000);
-status.textContent='اكتمل الدمج وبدأ تنزيل luna.apk ('+(apk.size/1048576).toFixed(1)+' MB).';
+status.textContent='اكتمل الدمج وبدأ تنزيل luna.apk ('+apk.size+' بايت، '+(apk.size/1048576).toFixed(1)+' MB).';
 }catch(e){
 status.textContent='تعذّر التنزيل: '+e.message+' — حاول مرة أخرى.';
 }finally{btn.disabled=false;}
