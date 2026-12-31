@@ -24,16 +24,23 @@ button.btn:disabled{opacity:.6;cursor:wait}
 </main>
 <script>
 const parts=['aa','ab','ac','ad','ae','af','ag','ah'];
-const base='https://github.com/alwafixx90-sudo/bayt-luna/releases/latest/download/';
 const btn=document.getElementById('download-apk');
 const status=document.getElementById('status');
 btn.addEventListener('click',async()=>{
 btn.disabled=true;
 try{
+status.textContent='جارٍ جلب بيانات أحدث إصدار…';
+const relRes=await fetch('https://api.github.com/repos/alwafixx90-sudo/bayt-luna/releases/latest');
+if(!relRes.ok)throw new Error('HTTP '+relRes.status);
+const rel=await relRes.json();
+const assets={};
+for(const asset of rel.assets)assets[asset.name]=asset.url;
 const blobs=[];
 for(let i=0;i<parts.length;i++){
+const name='luna.apk.part_'+parts[i];
+if(!assets[name])throw new Error('الجزء مفقود: '+name);
 status.textContent='جارٍ تنزيل الجزء '+(i+1)+' من '+parts.length+'…';
-const res=await fetch(base+'luna.apk.part_'+parts[i]);
+const res=await fetch(assets[name],{headers:{Accept:'application/octet-stream'}});
 if(!res.ok)throw new Error('HTTP '+res.status);
 blobs.push(await res.blob());
 }
